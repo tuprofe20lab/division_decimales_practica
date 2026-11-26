@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TuProfe20 Lab: División de Decimales — Práctica Calificada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --yellow: #facc15;
+            --cyan: #22d3ee;
+            --ink: #0f172a;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            min-height: 100%;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 52%, #be185d 100%);
+            color: #fff;
+        }
+        body { min-height: 100dvh; }
+        .katex { font-weight: 800 !important; }
+        .katex-display { margin: 0.15rem 0 !important; }
+        .math-q .katex { font-size: clamp(1.15rem, 2.4vw, 1.7rem) !important; color: #fde047 !important; }
+        .math-opt .katex { font-size: clamp(1.25rem, 2.6vw, 1.85rem) !important; color: #fff !important; }
+        .math-opt.selected .katex { color: #0f172a !important; }
+        .math-step .katex { font-size: 1.15rem !important; color: #0f172a !important; }
+        .math-rev .katex { font-size: 1.05rem !important; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.55; }
+            90% { opacity: 0.55; }
+            100% { transform: translateY(-105vh) rotate(360deg); opacity: 0; }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.86); }
+            70% { opacity: 1; transform: scale(1.04); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes robotFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.45); }
+            50% { box-shadow: 0 0 22px 6px rgba(250, 204, 21, 0.28); }
+        }
+        @keyframes barFill { from { width: 0; } }
+        .animate-fadeUp { animation: fadeUp 0.4s ease-out both; }
+        .animate-popIn { animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) both; }
+        .animate-robot { animation: robotFloat 3s ease-in-out infinite; }
+        .btn-start { animation: pulseGlow 2.2s ease-in-out infinite; }
+
+        .float-sym {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            font-weight: 900;
+            opacity: 0.45;
+            animation: floatUp linear infinite;
+            text-shadow: 0 0 12px rgba(255,255,255,0.25);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 2px solid rgba(255, 255, 255, 0.28);
+        }
+        .option-card {
+            background: rgba(15, 23, 42, 0.45);
+            border: 3px solid rgba(255, 255, 255, 0.22);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .option-card:hover {
+            border-color: #67e8f9;
+            transform: translateY(-2px) scale(1.015);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), 0 0 18px rgba(34, 211, 238, 0.28);
+        }
+        .option-card.selected {
+            background: linear-gradient(135deg, #fde047 0%, #facc15 100%);
+            border-color: #fff;
+            color: #0f172a;
+            box-shadow: 0 10px 26px rgba(250, 204, 21, 0.45);
+            transform: scale(1.02);
+        }
+        .option-card.reveal-correct {
+            background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+            border-color: #a7f3d0;
+            color: #fff;
+        }
+        .option-card.reveal-wrong {
+            background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+            border-color: #fecdd3;
+            color: #fff;
+        }
+        .option-card.reveal-missed {
+            border-color: #34d399;
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.45);
+        }
+
+        .pill {
+            width: 2.15rem;
+            height: 2.15rem;
+            border-radius: 0.7rem;
+            font-weight: 900;
+            font-size: 0.8rem;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(0,0,0,0.25);
+            color: #fff;
+            transition: 0.2s ease;
+        }
+        .pill.current {
+            background: #facc15;
+            color: #0f172a;
+            border-color: #fff;
+            transform: scale(1.12);
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.7);
+        }
+        .pill.answered {
+            background: #22d3ee;
+            color: #0f172a;
+            border-color: #a5f3fc;
+        }
+        .pill.answered.current {
+            background: #facc15;
+            color: #0f172a;
+        }
+
+        .scrollbar-thin::-webkit-scrollbar { width: 8px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: rgba(15,23,42,0.2); border-radius: 8px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(250,204,21,0.55); border-radius: 8px; }
+
+        .modal-backdrop {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(8px);
+        }
+
+        #app { position: relative; z-index: 1; min-height: 100dvh; }
+
+        @media (max-width: 640px) {
+            .pill { width: 1.9rem; height: 1.9rem; font-size: 0.72rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="float-layer" aria-hidden="true"></div>
+    <div id="app"></div>
+
+    <script>
+(function () {
+    "use strict";
+
+    const LETTERS = ["A", "B", "C", "D"];
+
+    // 8 ejercicios NUEVOS, similares (no iguales) a la base de
+    // https://github.com/tuprofe20lab/division_decimales_2_5p
+    // Caso 1 (4): decimal ÷ entero, método del salto de la coma.
+    // Caso 2 (4): decimal ÷ decimal, potencias de 10 (×10, ×100 iguales,
+    // ×100 con distintos decimales y cero agregado, ×1000).
+    const QUESTIONS = [
+        {
+            id: 1,
+            case: 1,
+            source: "Ejercicio 1",
+            badge: "Caso 1 · Decimal ÷ entero",
+            prompt: "Calcula",
+            latex: "0{,}56 \\div 7",
+            suffix: "aplicando el método del salto de la coma decimal.",
+            options: ["8", "0,8", "0,08", "0,008"],
+            optionLatex: ["8", "0{,}8", "0{,}08", "0{,}008"],
+            correctIndex: 2,
+            steps: [
+                { badge: "Paso 1 · Contamos decimales", latex: "0{,}\\mathbf{56} \\div 7 \\quad (\\text{2 cifras decimales})", text: "El dividendo 0,56 tiene 2 cifras después de la coma. Esa cantidad indica cuántos saltos dará la coma." },
+                { badge: "Paso 2 · Coma a la derecha (→)", latex: "0{,}56 \\xrightarrow{\\text{2 lugares } \\rightarrow} 56", text: "Corremos la coma 2 lugares a la derecha y obtenemos el número entero 56." },
+                { badge: "Paso 3 · Dividimos enteros", latex: "56 \\div 7 = 8", text: "56 es múltiplo de 7, así que 56 ÷ 7 = 8 de manera exacta." },
+                { badge: "Paso 4 · Devolvemos la coma (←)", latex: "8 \\xrightarrow{\\text{2 lugares } \\leftarrow} 0{,}08", text: "Como corrimos 2 lugares a la derecha, devolvemos la coma 2 lugares a la izquierda: 0,08." }
+            ]
+        },
+        {
+            id: 2,
+            case: 1,
+            source: "Ejercicio 2",
+            badge: "Caso 1 · Decimal ÷ entero",
+            prompt: "Calcula",
+            latex: "1{,}96 \\div 14",
+            suffix: "transformando el decimal a entero.",
+            options: ["1,4", "0,14", "14", "0,014"],
+            optionLatex: ["1{,}4", "0{,}14", "14", "0{,}014"],
+            correctIndex: 1,
+            steps: [
+                { badge: "Paso 1 · Contamos decimales", latex: "1{,}\\mathbf{96} \\div 14 \\quad (\\text{2 cifras decimales})", text: "El número 1,96 tiene 2 cifras decimales. Eso indica cuántos saltos dará la coma." },
+                { badge: "Paso 2 · Coma a la derecha (→)", latex: "1{,}96 \\xrightarrow{\\text{2 lugares } \\rightarrow} 196", text: "Saltamos 2 lugares a la derecha y convertimos 1,96 en el entero 196." },
+                { badge: "Paso 3 · Dividimos enteros", latex: "196 \\div 14 = 14", text: "Recordamos que 14 × 14 = 196, por lo tanto 196 ÷ 14 = 14." },
+                { badge: "Paso 4 · Devolvemos la coma (←)", latex: "14 \\xrightarrow{\\text{2 lugares } \\leftarrow} 0{,}14", text: "Devolvemos la coma 2 lugares a la izquierda desde 14 y colocamos el cero adelante: 0,14." }
+            ]
+        },
+        {
+            id: 3,
+            case: 1,
+            source: "Ejercicio 3",
+            badge: "Caso 1 · Decimal ÷ entero",
+            prompt: "Resuelve",
+            latex: "3{,}24 \\div 6",
+            suffix: "corriendo la coma decimal.",
+            options: ["0,54", "54", "5,4", "0,054"],
+            optionLatex: ["0{,}54", "54", "5{,}4", "0{,}054"],
+            correctIndex: 0,
+            steps: [
+                { badge: "Paso 1 · Contamos decimales", latex: "3{,}\\mathbf{24} \\div 6 \\quad (\\text{2 cifras decimales})", text: "Identificamos 2 cifras decimales en 3,24. Preparados para dar 2 saltos a la derecha." },
+                { badge: "Paso 2 · Coma a la derecha (→)", latex: "3{,}24 \\xrightarrow{\\text{2 lugares } \\rightarrow} 324", text: "Al correr la coma 2 lugares a la derecha, 3,24 se convierte en el entero 324." },
+                { badge: "Paso 3 · Dividimos enteros", latex: "324 \\div 6 = 54", text: "Dividimos los enteros: 324 ÷ 6 = 54." },
+                { badge: "Paso 4 · Devolvemos la coma (←)", latex: "54 \\xrightarrow{\\text{2 lugares } \\leftarrow} 0{,}54", text: "Devolvemos la coma 2 lugares a la izquierda: 54 se convierte en 0,54." }
+            ]
+        },
+        {
+            id: 4,
+            case: 1,
+            source: "Ejercicio 4",
+            badge: "Caso 1 · Decimal ÷ entero",
+            prompt: "Calcula",
+            latex: "0{,}576 \\div 24",
+            suffix: "paso a paso.",
+            options: ["0,24", "24", "0,0024", "0,024"],
+            optionLatex: ["0{,}24", "24", "0{,}0024", "0{,}024"],
+            correctIndex: 3,
+            steps: [
+                { badge: "Paso 1 · Contamos decimales", latex: "0{,}\\mathbf{576} \\div 24 \\quad (\\text{3 cifras decimales})", text: "El dividendo 0,576 tiene 3 cifras decimales (milésimos). Habrá 3 saltos." },
+                { badge: "Paso 2 · Coma a la derecha (→)", latex: "0{,}576 \\xrightarrow{\\text{3 lugares } \\rightarrow} 576", text: "Corremos la coma 3 lugares a la derecha y obtenemos el entero 576." },
+                { badge: "Paso 3 · Dividimos enteros", latex: "576 \\div 24 = 24", text: "Como 24 × 24 = 576, la división entera nos da exactamente 24." },
+                { badge: "Paso 4 · Devolvemos la coma (←)", latex: "24 \\xrightarrow{\\text{3 lugares } \\leftarrow} 0{,}024", text: "Devolvemos la coma 3 lugares a la izquierda y agregamos un cero: 0,024." }
+            ]
+        },
+        {
+            id: 5,
+            case: 2,
+            source: "Ejercicio 5",
+            badge: "Caso 2 · Decimal ÷ decimal",
+            prompt: "Calcula",
+            latex: "7{,}2 \\div 0{,}8",
+            suffix: "convirtiendo ambos términos en números naturales.",
+            options: ["0,9", "9", "90", "0,09"],
+            optionLatex: ["0{,}9", "9", "90", "0{,}09"],
+            correctIndex: 1,
+            steps: [
+                { badge: "Paso 1 · Expresamos como fracción", latex: "\\dfrac{7{,}2}{0{,}8} \\quad (\\text{ambos tienen 1 decimal})", text: "Escribimos la división como fracción. Como ambos tienen 1 cifra decimal, multiplicamos por 10." },
+                { badge: "Paso 2 · Multiplicamos ×10 arriba y abajo", latex: "\\dfrac{7{,}2 \\times 10}{0{,}8 \\times 10} = \\dfrac{72}{8}", text: "Al multiplicar numerador y denominador por 10, la coma corre 1 lugar y quedan números naturales." },
+                { badge: "Paso 3 · Dividimos naturales", latex: "\\dfrac{72}{8} = 72 \\div 8 = 9", text: "72 ÷ 8 = 9. Esa es la respuesta exacta." }
+            ]
+        },
+        {
+            id: 6,
+            case: 2,
+            source: "Ejercicio 6",
+            badge: "Caso 2 · Decimal ÷ decimal",
+            prompt: "Resuelve",
+            latex: "0{,}54 \\div 0{,}09",
+            suffix: "usando potencias de 10.",
+            options: ["0,6", "60", "0,06", "6"],
+            optionLatex: ["0{,}6", "60", "0{,}06", "6"],
+            correctIndex: 3,
+            steps: [
+                { badge: "Paso 1 · Expresamos como fracción", latex: "\\dfrac{0{,}54}{0{,}09} \\quad (\\text{ambos tienen 2 decimales})", text: "Tanto 0,54 como 0,09 tienen 2 cifras decimales. Por eso multiplicamos por 100." },
+                { badge: "Paso 2 · Multiplicamos ×100 arriba y abajo", latex: "\\dfrac{0{,}54 \\times 100}{0{,}09 \\times 100} = \\dfrac{54}{9}", text: "Al correr la coma 2 lugares en ambos términos, obtenemos la fracción 54/9." },
+                { badge: "Paso 3 · Dividimos naturales", latex: "\\dfrac{54}{9} = 54 \\div 9 = 6", text: "54 ÷ 9 = 6." }
+            ]
+        },
+        {
+            id: 7,
+            case: 2,
+            source: "Ejercicio 7",
+            badge: "Caso 2 · Decimal ÷ decimal",
+            prompt: "Calcula",
+            latex: "6{,}4 \\div 0{,}16",
+            suffix: "igualando con la mayor potencia de 10.",
+            options: ["4", "400", "40", "64"],
+            optionLatex: ["4", "400", "40", "64"],
+            correctIndex: 2,
+            steps: [
+                { badge: "Paso 1 · Expresamos como fracción", latex: "\\dfrac{6{,}4}{0{,}16} \\quad (\\text{1 decimal arriba, 2 abajo} \\implies \\times 100)", text: "Arriba hay 1 cifra decimal y abajo hay 2. Usamos la mayor potencia: ×100." },
+                { badge: "Paso 2 · Multiplicamos ×100 arriba y abajo", latex: "\\dfrac{6{,}4 \\times 100}{0{,}16 \\times 100} = \\dfrac{640}{16}", text: "¡Ojo! 6,4 × 100 = 640: se agrega un cero porque 6,4 tiene una sola cifra decimal." },
+                { badge: "Paso 3 · Dividimos naturales", latex: "\\dfrac{640}{16} = 640 \\div 16 = 40", text: "640 ÷ 16 = 40." }
+            ]
+        },
+        {
+            id: 8,
+            case: 2,
+            source: "Ejercicio 8",
+            badge: "Caso 2 · Decimal ÷ decimal",
+            prompt: "Resuelve",
+            latex: "0{,}056 \\div 0{,}008",
+            suffix: "multiplicando por 1000.",
+            options: ["7", "0,7", "70", "0,07"],
+            optionLatex: ["7", "0{,}7", "70", "0{,}07"],
+            correctIndex: 0,
+            steps: [
+                { badge: "Paso 1 · Expresamos como fracción", latex: "\\dfrac{0{,}056}{0{,}008} \\quad (\\text{3 cifras decimales} \\implies \\times 1000)", text: "Ambos tienen 3 cifras después de la coma (milésimos). Usamos la potencia ×1000." },
+                { badge: "Paso 2 · Multiplicamos ×1000 arriba y abajo", latex: "\\dfrac{0{,}056 \\times 1000}{0{,}008 \\times 1000} = \\dfrac{56}{8}", text: "Al correr la coma 3 lugares a la derecha en ambos, los ceros a la izquierda desaparecen y queda 56 sobre 8." },
+                { badge: "Paso 3 · Dividimos naturales", latex: "\\dfrac{56}{8} = 56 \\div 8 = 7", text: "56 ÷ 8 = 7." }
+            ]
+        }
+    ];
+
+    const state = {
+        screen: "start",
+        name: "",
+        index: 0,
+        answers: Array(QUESTIONS.length).fill(null),
+        muted: false,
+        showConfirm: false
+    };
+
+    const AudioCtl = {
+        ctx: null,
+        bgm: null,
+        init: function () {
+            if (this.ctx) return;
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+        },
+        resume: function () {
+            this.init();
+            if (this.ctx && this.ctx.state === "suspended") {
+                this.ctx.resume().catch(function () {});
+            }
+        },
+        setMuted: function (muted) {
+            state.muted = muted;
+            if (this.bgm && this.bgm.gain) {
+                this.bgm.gain.gain.value = muted ? 0 : 0.055;
+            }
+        },
+        startBGM: function () {
+            this.resume();
+            if (!this.ctx || this.bgm) return;
+            const mainGain = this.ctx.createGain();
+            mainGain.gain.value = state.muted ? 0 : 0.055;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = "lowpass";
+            filter.frequency.value = 780;
+            filter.connect(mainGain);
+            mainGain.connect(this.ctx.destination);
+            const chords = [[55, 60, 64, 71], [52, 57, 64, 71], [53, 57, 60, 64], [50, 55, 59, 64]];
+            let chordIndex = 0;
+            const playChord = () => {
+                if (!this.ctx || this.ctx.state !== "running") return;
+                const chord = chords[chordIndex];
+                chordIndex = (chordIndex + 1) % chords.length;
+                chord.forEach((midi, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+                    const now = this.ctx.currentTime;
+                    const delay = i * 0.2;
+                    gain.gain.setValueAtTime(0, now + delay);
+                    gain.gain.linearRampToValueAtTime(0.14, now + delay + 2);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 7.5);
+                    osc.connect(gain);
+                    gain.connect(filter);
+                    osc.start(now + delay);
+                    osc.stop(now + delay + 7.5);
+                });
+            };
+            playChord();
+            this.bgm = { gain: mainGain, interval: setInterval(playChord, 6000) };
+        },
+        play: function (type) {
+            if (state.muted) return;
+            this.resume();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const beep = (freqStart, freqEnd, dur, typ, vol) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = typ || "sine";
+                osc.frequency.setValueAtTime(freqStart, now);
+                if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur);
+                gain.gain.setValueAtTime(vol || 0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + dur);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + dur + 0.02);
+            };
+            if (type === "pop") beep(520, 840, 0.1, "sine", 0.22);
+            else if (type === "swoosh") beep(640, 280, 0.12, "triangle", 0.16);
+            else if (type === "hover") beep(720, 880, 0.06, "sine", 0.06);
+            else if (type === "success") {
+                [523, 659, 784].forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = "triangle";
+                    osc.frequency.value = f;
+                    const t = now + i * 0.11;
+                    gain.gain.setValueAtTime(0.0001, t);
+                    gain.gain.exponentialRampToValueAtTime(0.18, t + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.36);
+                });
+            } else if (type === "soft") {
+                [392, 494].forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.value = f;
+                    const t = now + i * 0.12;
+                    gain.gain.setValueAtTime(0.0001, t);
+                    gain.gain.exponentialRampToValueAtTime(0.14, t + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.42);
+                });
+            }
+        }
+    };
+
+    function tex(latex, display) {
+        const el = document.createElement(display ? "div" : "span");
+        try {
+            window.katex.render(latex, el, { throwOnError: false, displayMode: !!display });
+        } catch (e) {
+            el.textContent = latex;
+        }
+        return el.outerHTML;
+    }
+
+    function answeredCount() {
+        return state.answers.filter(function (a) { return a !== null; }).length;
+    }
+
+    function missingIndexes() {
+        const miss = [];
+        state.answers.forEach(function (a, i) { if (a === null) miss.push(i + 1); });
+        return miss;
+    }
+
+    function scoreCorrect() {
+        let n = 0;
+        QUESTIONS.forEach(function (q, i) {
+            if (state.answers[i] === q.correctIndex) n += 1;
+        });
+        return n;
+    }
+
+    function vigesimal(correct) {
+        const g = correct * 2.5;
+        if (g % 1 === 0) return String(g);
+        return String(g).replace(".", ",");
+    }
+
+    function gradeLabel(grade) {
+        if (grade >= 18) return { text: "Excelente", cls: "bg-emerald-400 text-slate-900" };
+        if (grade >= 15) return { text: "Muy bien", cls: "bg-cyan-300 text-slate-900" };
+        if (grade >= 11) return { text: "Aprobado", cls: "bg-yellow-300 text-slate-900" };
+        return { text: "Sigue practicando", cls: "bg-rose-300 text-slate-900" };
+    }
+
+    function iconMute(muted) {
+        if (muted) {
+            return '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+        }
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+    }
+
+    function iconRocket() {
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>';
+    }
+
+    function robotSVG(size) {
+        const w = size || 88;
+        return '<svg width="' + w + '" height="' + Math.round(w * 1.15) + '" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<line x1="50" y1="28" x2="50" y2="10" stroke="#facc15" stroke-width="4"/>' +
+            '<circle cx="50" cy="8" r="6" fill="#facc15"/>' +
+            '<rect x="20" y="28" width="60" height="50" rx="16" fill="#1e293b" stroke="#67e8f9" stroke-width="3"/>' +
+            '<rect x="28" y="38" width="44" height="24" rx="6" fill="#0f172a" stroke="#facc15" stroke-width="2"/>' +
+            '<rect x="35" y="45" width="10" height="8" rx="2" fill="#67e8f9"/>' +
+            '<rect x="55" y="45" width="10" height="8" rx="2" fill="#67e8f9"/>' +
+            '<path d="M30 78 L70 78 L65 100 L35 100 Z" fill="#1e293b" stroke="#67e8f9" stroke-width="3"/>' +
+            '<circle cx="50" cy="106" r="9" fill="#0f172a" stroke="#facc15" stroke-width="3"/>' +
+            '<circle cx="50" cy="106" r="3" fill="#facc15"/>' +
+            '</svg>';
+    }
+
+    function muteButton() {
+        return '<button type="button" id="btn-mute" title="Activar o silenciar audio" class="p-2.5 rounded-2xl bg-white/20 border-2 border-white/30 text-white hover:bg-white/30 transition-all active:scale-95" aria-label="Silenciar o activar audio">' + iconMute(state.muted) + '</button>';
+    }
+
+    function brandChip() {
+        return '<div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl border-2 border-yellow-300 bg-white/15 backdrop-blur-md text-yellow-300 font-black tracking-wider uppercase shadow-md text-xs sm:text-sm">' + iconRocket() + ' TuProfe20 Lab</div>';
+    }
+
+    function renderStart() {
+        return '<div class="min-h-[100dvh] flex flex-col items-center px-4 py-6 sm:py-10">' +
+            '<div class="w-full max-w-5xl flex items-center justify-between mb-6">' + brandChip() + muteButton() + '</div>' +
+            '<div class="glass w-full max-w-4xl rounded-[2rem] p-6 sm:p-10 text-center animate-fadeUp shadow-[0_25px_55px_rgba(0,0,0,0.35)]">' +
+            '<div class="flex justify-center mb-3 animate-robot">' + robotSVG(96) + '</div>' +
+            '<p class="text-yellow-300 font-black uppercase tracking-widest text-xs sm:text-sm mb-2">Práctica calificada para marcar</p>' +
+            '<h1 class="text-3xl sm:text-4xl md:text-5xl font-black leading-tight mb-4 drop-shadow-[0_5px_0_rgba(0,0,0,0.25)]">' +
+            'TuProfe20 Lab: <span class="text-yellow-300 underline decoration-wavy decoration-cyan-400">División de Decimales</span> — Práctica Calificada' +
+            '</h1>' +
+            '<p class="text-purple-100 font-bold text-base sm:text-lg max-w-2xl mx-auto mb-7 leading-relaxed">Marca una alternativa en cada pregunta. Las respuestas y la nota se muestran <span class="text-yellow-300">solo al finalizar</span>. Puedes volver atrás antes de enviar.</p>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 text-left">' +
+            '<div class="rounded-2xl bg-yellow-400/20 border-2 border-yellow-300/70 p-4">' +
+            '<div class="inline-block bg-yellow-400 text-slate-900 font-black text-xs uppercase tracking-wider px-3 py-1 rounded-lg mb-2">Caso 1 · 4 preguntas</div>' +
+            '<p class="font-extrabold text-white">Decimal ÷ entero</p>' +
+            '<p class="text-sm text-purple-100 font-bold mt-1">Método del salto de la coma: corre la coma a la derecha, divide enteros y devuelve la coma.</p>' +
+            '</div>' +
+            '<div class="rounded-2xl bg-cyan-400/20 border-2 border-cyan-300/70 p-4">' +
+            '<div class="inline-block bg-cyan-400 text-slate-900 font-black text-xs uppercase tracking-wider px-3 py-1 rounded-lg mb-2">Caso 2 · 4 preguntas</div>' +
+            '<p class="font-extrabold text-white">Decimal ÷ decimal</p>' +
+            '<p class="text-sm text-purple-100 font-bold mt-1">Escribe una fracción y multiplica por 10, 100 o 1000 hasta obtener números naturales.</p>' +
+            '</div>' +
+            '</div>' +
+            '<label for="student-name" class="block font-black text-sm uppercase tracking-wider text-cyan-200 mb-2">Tu nombre (opcional)</label>' +
+            '<input id="student-name" type="text" maxlength="40" placeholder="Escribe tu nombre" value="' + escapeHtml(state.name) + '" class="w-full max-w-md mx-auto block rounded-2xl px-4 py-3 text-center text-lg font-extrabold text-slate-900 bg-white border-4 border-yellow-300 outline-none focus:ring-4 focus:ring-cyan-300/60 mb-7" autocomplete="name">' +
+            '<button type="button" id="btn-start" class="btn-start bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-black text-lg sm:text-xl px-10 py-4 rounded-full shadow-lg transition-transform hover:-translate-y-0.5 active:scale-95">' +
+            'Comenzar práctica ▶' +
+            '</button>' +
+            '<p class="mt-5 text-xs text-purple-200 font-bold">8 preguntas · 4 alternativas (A, B, C, D) · Nota vigesimal sobre 20</p>' +
+            '</div></div>';
+    }
+
+    function renderQuiz() {
+        const q = QUESTIONS[state.index];
+        const total = QUESTIONS.length;
+        const progress = ((state.index + 1) / total) * 100;
+        const marked = answeredCount();
+        const isLast = state.index === total - 1;
+        const pills = QUESTIONS.map(function (item, i) {
+            const cls = (i === state.index ? " current" : "") + (state.answers[i] !== null ? " answered" : "");
+            return '<button type="button" class="pill' + cls + '" data-go="' + i + '" aria-label="Ir a la pregunta ' + (i + 1) + (state.answers[i] !== null ? ', marcada' : ', sin marcar') + '">' + (i + 1) + '</button>';
+        }).join("");
+
+        const options = q.options.map(function (opt, i) {
+            const selected = state.answers[state.index] === i;
+            return '<button type="button" class="option-card' + (selected ? " selected" : "") + ' w-full rounded-2xl px-4 py-3.5 sm:py-4 flex items-center gap-3 text-left" data-opt="' + i + '" aria-pressed="' + (selected ? "true" : "false") + '">' +
+                '<span class="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg ' + (selected ? "bg-slate-900 text-yellow-300" : "bg-white/15 text-yellow-300 border border-white/30") + '">' + LETTERS[i] + '</span>' +
+                '<span class="math-opt' + (selected ? " selected" : "") + '">' + tex(q.optionLatex[i], false) + '</span>' +
+                '</button>';
+        }).join("");
+
+        const robotMsg = state.answers[state.index] === null
+            ? "Elige A, B, C o D. Todavía no te digo si está bien."
+            : "Respuesta marcada. Puedes cambiarla o seguir adelante.";
+
+        return '<div class="min-h-[100dvh] flex flex-col px-3 sm:px-5 py-3 sm:py-4">' +
+            '<header class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 mb-3">' +
+            brandChip() +
+            '<div class="flex items-center gap-2 overflow-x-auto">' + pills + '</div>' +
+            muteButton() +
+            '</header>' +
+            '<div class="w-full max-w-6xl mx-auto mb-3">' +
+            '<div class="flex justify-between text-[11px] font-black uppercase tracking-wider text-cyan-100 mb-1">' +
+            '<span>Pregunta ' + (state.index + 1) + ' de ' + total + '</span>' +
+            '<span>Marcadas: ' + marked + '/' + total + '</span>' +
+            '</div>' +
+            '<div class="h-2 rounded-full bg-black/30 overflow-hidden border border-white/20">' +
+            '<div class="h-full bg-gradient-to-r from-yellow-300 via-cyan-300 to-fuchsia-400 transition-all duration-500" style="width:' + progress + '%"></div>' +
+            '</div></div>' +
+            '<main class="flex-1 w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-4">' +
+            '<section class="glass rounded-[1.8rem] p-5 sm:p-7 animate-fadeUp flex flex-col">' +
+            '<div class="flex flex-wrap items-center gap-2 mb-4">' +
+            '<span class="' + (q.case === 1 ? "bg-yellow-400" : "bg-cyan-400") + ' text-slate-900 font-black text-xs uppercase tracking-wider px-3 py-1 rounded-lg">' + q.badge + '</span>' +
+            '<span class="text-purple-100 font-extrabold text-xs">' + q.source + '</span>' +
+            '</div>' +
+            '<h2 class="text-lg sm:text-xl font-extrabold leading-snug math-q">' +
+            q.prompt + ' ' + tex(q.latex, false) + ' ' + q.suffix +
+            '</h2>' +
+            '<p class="mt-4 text-sm font-bold text-purple-100">Marca una alternativa. No se revelará si es correcta hasta el final.</p>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">' + options + '</div>' +
+            '<div class="mt-6 flex flex-wrap justify-between gap-3">' +
+            '<button type="button" id="btn-prev" class="px-5 py-3 rounded-2xl bg-white/10 border-2 border-white/30 font-black text-sm hover:bg-white/20 disabled:opacity-35" ' + (state.index === 0 ? "disabled" : "") + '>◀ Anterior</button>' +
+            '<button type="button" id="btn-next" class="px-6 py-3 rounded-2xl bg-yellow-400 text-slate-900 font-black text-sm hover:bg-yellow-300 shadow-lg">' +
+            (isLast ? "Finalizar práctica" : "Siguiente ▶") +
+            '</button>' +
+            '</div></section>' +
+            '<aside class="hidden lg:flex glass rounded-[1.8rem] p-6 flex-col items-center justify-center text-center">' +
+            '<div class="animate-robot mb-3">' + robotSVG(110) + '</div>' +
+            '<div class="bg-slate-900/80 border-2 border-yellow-300 rounded-2xl rounded-br-sm px-4 py-3 font-extrabold text-yellow-100 text-sm leading-relaxed">' + robotMsg + '</div>' +
+            '<p class="mt-6 text-xs font-bold text-purple-200">Las pastillas cyan indican preguntas ya marcadas. El amarillo es la pregunta actual.</p>' +
+            '</aside>' +
+            '</main></div>' +
+            (state.showConfirm ? renderConfirm() : "");
+    }
+
+    function renderConfirm() {
+        const miss = missingIndexes();
+        const allDone = miss.length === 0;
+        const body = allDone
+            ? "Vas a finalizar la práctica. A continuación verás tu nota sobre 20 y la revisión de las 8 preguntas."
+            : "Te faltan " + miss.length + " pregunta" + (miss.length === 1 ? "" : "s") + " por marcar (" + miss.join(", ") + "). Si finalizas ahora, las preguntas en blanco se considerarán incorrectas.";
+        return '<div class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">' +
+            '<div class="glass max-w-md w-full rounded-3xl p-7 text-center animate-popIn">' +
+            '<h3 class="text-2xl font-black mb-3">¿Finalizar práctica?</h3>' +
+            '<p class="font-bold text-purple-100 mb-6">' + body + '</p>' +
+            '<div class="flex flex-col sm:flex-row gap-3 justify-center">' +
+            '<button type="button" id="btn-cancel-finish" class="px-5 py-3 rounded-2xl bg-white/15 border-2 border-white/30 font-black">Seguir practicando</button>' +
+            '<button type="button" id="btn-confirm-finish" class="px-5 py-3 rounded-2xl bg-yellow-400 text-slate-900 font-black">Ver resultados</button>' +
+            '</div></div></div>';
+    }
+
+    function renderResults() {
+        const correct = scoreCorrect();
+        const grade = correct * 2.5;
+        const gradeTxt = vigesimal(correct);
+        const label = gradeLabel(grade);
+        const student = state.name.trim();
+        const greeting = student ? ("Práctica de " + escapeHtml(student)) : "Resultados de la práctica";
+
+        const reviews = QUESTIONS.map(function (q, i) {
+            const chosen = state.answers[i];
+            const ok = chosen === q.correctIndex;
+            const chosenTxt = chosen === null ? "Sin responder" : (LETTERS[chosen] + ") " + q.options[chosen]);
+            const correctTxt = LETTERS[q.correctIndex] + ") " + q.options[q.correctIndex];
+            const steps = q.steps.map(function (s) {
+                return '<div class="border-l-4 border-indigo-400 pl-3 py-1">' +
+                    '<div class="text-[11px] font-black uppercase tracking-wider text-indigo-600 mb-1">' + escapeHtml(s.badge) + '</div>' +
+                    '<div class="math-step mb-1">' + tex(s.latex, true) + '</div>' +
+                    '<p class="text-sm font-bold text-slate-600">' + escapeHtml(s.text) + '</p>' +
+                    '</div>';
+            }).join("");
+            return '<article class="bg-white text-slate-900 rounded-2xl p-5 border-4 ' + (ok ? "border-emerald-400" : "border-rose-400") + ' animate-fadeUp">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
+                '<span class="' + (q.case === 1 ? "bg-yellow-400" : "bg-cyan-400") + ' text-slate-900 font-black text-xs uppercase tracking-wider px-3 py-1 rounded-lg">Pregunta ' + (i + 1) + ' · ' + q.source + '</span>' +
+                '<span class="' + (ok ? "bg-emerald-500" : "bg-rose-500") + ' text-white font-black text-xs uppercase px-3 py-1 rounded-lg">' + (ok ? "Correcta" : "Incorrecta") + '</span>' +
+                '</div>' +
+                '<div class="font-extrabold text-slate-800 math-rev mb-3">' + q.prompt + " " + tex(q.latex, false) + " " + escapeHtml(q.suffix) + "</div>" +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm font-extrabold mb-4">' +
+                '<div class="rounded-xl px-3 py-2 ' + (ok ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800") + '">Tu respuesta: ' + escapeHtml(chosenTxt) + "</div>" +
+                '<div class="rounded-xl px-3 py-2 bg-emerald-50 text-emerald-800">Respuesta correcta: ' + escapeHtml(correctTxt) + "</div>" +
+                "</div>" +
+                '<div class="space-y-3">' + steps + "</div>" +
+                "</article>";
+        }).join("");
+
+        return '<div class="min-h-[100dvh] flex flex-col items-center px-3 sm:px-5 py-6">' +
+            '<div class="w-full max-w-5xl flex items-center justify-between mb-5">' + brandChip() + muteButton() + "</div>" +
+            '<div class="w-full max-w-5xl glass rounded-[2rem] p-6 sm:p-8 text-center mb-5 animate-popIn">' +
+            '<p class="text-yellow-300 font-black uppercase tracking-widest text-xs mb-2">' + greeting + "</p>" +
+            '<h1 class="text-2xl sm:text-4xl font-black mb-1">TuProfe20 Lab: División de Decimales — Práctica Calificada</h1>' +
+            '<p class="text-purple-100 font-bold mb-6">Revisión completa. Aquí sí se muestran las respuestas.</p>' +
+            '<div class="flex flex-col sm:flex-row items-center justify-center gap-6">' +
+            '<div class="w-36 h-36 rounded-full border-8 border-yellow-300 bg-slate-900/70 flex flex-col items-center justify-center shadow-[0_0_30px_rgba(250,204,21,0.35)]">' +
+            '<span class="text-4xl font-black text-yellow-300 leading-none">' + gradeTxt + '</span>' +
+            '<span class="text-sm font-black text-white mt-1">/ 20</span>' +
+            "</div>" +
+            '<div class="text-left">' +
+            '<p class="text-3xl font-black">' + correct + '<span class="text-xl text-purple-100"> / 8 correctas</span></p>' +
+            '<span class="inline-block mt-2 px-4 py-1.5 rounded-full font-black text-sm ' + label.cls + '">' + label.text + "</span>" +
+            '<p class="mt-3 text-sm font-bold text-purple-100">Nota vigesimal: ' + correct + " × 2,5 = " + gradeTxt + "</p>" +
+            "</div></div>" +
+            '<button type="button" id="btn-retry" class="mt-7 bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-black px-8 py-3 rounded-full shadow-lg">Volver a intentar</button>' +
+            "</div>" +
+            '<div class="w-full max-w-5xl space-y-4 pb-10">' + reviews + "</div>" +
+            "</div>";
+    }
+
+    function escapeHtml(s) {
+        return String(s).replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """);
+    }
+
+    function render() {
+        const app = document.getElementById("app");
+        if (state.screen === "start") app.innerHTML = renderStart();
+        else if (state.screen === "quiz") app.innerHTML = renderQuiz();
+        else app.innerHTML = renderResults();
+        bindEvents();
+    }
+
+    function bindEvents() {
+        const mute = document.getElementById("btn-mute");
+        if (mute) {
+            mute.addEventListener("click", function () {
+                AudioCtl.init();
+                AudioCtl.setMuted(!state.muted);
+                render();
+            });
+        }
+
+        if (state.screen === "start") {
+            const start = document.getElementById("btn-start");
+            const input = document.getElementById("student-name");
+            start.addEventListener("click", function () {
+                state.name = input.value.trim();
+                state.screen = "quiz";
+                state.index = 0;
+                state.answers = Array(QUESTIONS.length).fill(null);
+                state.showConfirm = false;
+                AudioCtl.startBGM();
+                AudioCtl.play("pop");
+                render();
+            });
+            input.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") start.click();
+            });
+        }
+
+        if (state.screen === "quiz") {
+            document.querySelectorAll("[data-opt]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    state.answers[state.index] = Number(btn.getAttribute("data-opt"));
+                    AudioCtl.play("pop");
+                    render();
+                });
+                btn.addEventListener("mouseenter", function () { AudioCtl.play("hover"); });
+            });
+            document.querySelectorAll("[data-go]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    state.index = Number(btn.getAttribute("data-go"));
+                    state.showConfirm = false;
+                    AudioCtl.play("swoosh");
+                    render();
+                });
+            });
+            const prev = document.getElementById("btn-prev");
+            const next = document.getElementById("btn-next");
+            if (prev) {
+                prev.addEventListener("click", function () {
+                    if (state.index > 0) {
+                        state.index -= 1;
+                        AudioCtl.play("swoosh");
+                        render();
+                    }
+                });
+            }
+            if (next) {
+                next.addEventListener("click", function () {
+                    if (state.index < QUESTIONS.length - 1) {
+                        state.index += 1;
+                        AudioCtl.play("swoosh");
+                        render();
+                    } else {
+                        state.showConfirm = true;
+                        AudioCtl.play("pop");
+                        render();
+                    }
+                });
+            }
+            const cancel = document.getElementById("btn-cancel-finish");
+            const confirm = document.getElementById("btn-confirm-finish");
+            if (cancel) {
+                cancel.addEventListener("click", function () {
+                    state.showConfirm = false;
+                    AudioCtl.play("swoosh");
+                    render();
+                });
+            }
+            if (confirm) {
+                confirm.addEventListener("click", function () {
+                    state.showConfirm = false;
+                    state.screen = "results";
+                    const ok = scoreCorrect();
+                    AudioCtl.play(ok >= 5 ? "success" : "soft");
+                    render();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                });
+            }
+        }
+
+        if (state.screen === "results") {
+            const retry = document.getElementById("btn-retry");
+            if (retry) {
+                retry.addEventListener("click", function () {
+                    state.screen = "start";
+                    state.index = 0;
+                    state.answers = Array(QUESTIONS.length).fill(null);
+                    state.showConfirm = false;
+                    AudioCtl.play("swoosh");
+                    render();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                });
+            }
+        }
+    }
+
+    function onKey(e) {
+        if (state.screen !== "quiz" || state.showConfirm) return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        const key = e.key.toUpperCase();
+        const letterIdx = LETTERS.indexOf(key);
+        const numIdx = "1234".indexOf(e.key);
+        if (letterIdx >= 0) {
+            state.answers[state.index] = letterIdx;
+            AudioCtl.play("pop");
+            render();
+        } else if (numIdx >= 0) {
+            state.answers[state.index] = numIdx;
+            AudioCtl.play("pop");
+            render();
+        } else if (e.key === "ArrowLeft" && state.index > 0) {
+            state.index -= 1;
+            AudioCtl.play("swoosh");
+            render();
+        } else if (e.key === "ArrowRight" && state.index < QUESTIONS.length - 1) {
+            state.index += 1;
+            AudioCtl.play("swoosh");
+            render();
+        } else if (e.key === "Enter" && state.index === QUESTIONS.length - 1) {
+            state.showConfirm = true;
+            render();
+        } else if (e.key === "Enter" && state.index < QUESTIONS.length - 1) {
+            state.index += 1;
+            AudioCtl.play("swoosh");
+            render();
+        }
+    }
+
+    function buildFloaters() {
+        const layer = document.getElementById("float-layer");
+        const symbols = ["÷", "0,1", "×10", "×100", "0,01", "→", "←", "=", "×1000"];
+        let html = "";
+        for (let i = 0; i < 18; i += 1) {
+            const left = (i * 5.6 + (i * 17) % 9) % 96;
+            const dur = 16 + (i % 7) * 3;
+            const delay = -(i * 1.7);
+            const size = 16 + (i % 5) * 6;
+            html += '<span class="float-sym" style="left:' + left + "%;font-size:" + size + "px;animation-duration:" + dur + "s;animation-delay:" + delay + 's;color:rgba(255,255,255,0.28)">' + symbols[i % symbols.length] + "</span>";
+        }
+        layer.innerHTML = html;
+    }
+
+    document.addEventListener("keydown", onKey);
+    buildFloaters();
+    render();
+})();
+    </script>
+</body>
+</html>
